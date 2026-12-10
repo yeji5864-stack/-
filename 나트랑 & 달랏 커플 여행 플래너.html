@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 나트랑 & 달랏 커플 여행 플래너</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        /* 스크롤바 숨김 처리 (가로 탭용) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            bottom: -16px;
+            left: 15px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+        .timeline-item:last-child .timeline-line::before {
+            display: none;
+        }
+    </style>
+</head>
+<body class="antialiased pb-20">
+
+    <!-- 상단 헤더 & 항공편 요약 배너 -->
+    <header class="bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-900 text-white pt-8 pb-12 px-4 sm:px-6 lg:px-8 rounded-b-3xl shadow-xl relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold rounded-full">
+                    <i class="fa-solid fa-heart text-rose-400 mr-1"></i> 2027 커플 로맨틱 트립
+                </span>
+                <span class="text-xs text-slate-300 bg-white/10 px-3 py-1 rounded-full">
+                    현지 6박 7일 (기내 1박 포함 7박 8일)
+                </span>
+            </div>
+            
+            <h1 class="text-2xl sm:text-4xl font-bold tracking-tight mb-2">
+                나트랑 & 달랏 완전 정복 🇻🇳
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base mb-6">
+                2027.01.23(토) 출발 — 2027.01.30(토) 귀국 · 이스타항공 직항
+            </p>
+
+            <!-- 항공권 요약 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                <div class="flex items-center justify-between border-b md:border-b-0 md:border-r border-white/15 pb-3 md:pb-0 md:pr-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-teal-300 font-medium mb-1">
+                            <i class="fa-solid fa-plane-departure"></i> 가는 편 · ZE561
+                        </div>
+                        <div class="text-sm font-semibold">1/23(토) 20:50 인천 출발</div>
+                        <div class="text-xs text-slate-300 mt-0.5">1/24(일) 00:20 나트랑 깜라인 도착 (5시간 30분)</div>
+                    </div>
+                    <span class="px-2.5 py-1 bg-rose-500/20 text-rose-200 border border-rose-400/30 rounded-lg text-xs font-medium">
+                        새벽 도착
+                    </span>
+                </div>
+                <div class="flex items-center justify-between pt-1 md:pt-0 md:pl-2">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-amber-300 font-medium mb-1">
+                            <i class="fa-solid fa-plane-arrival"></i> 오는 편 · ZE564
+                        </div>
+                        <div class="text-sm font-semibold">1/30(토) 02:10 나트랑 출발</div>
+                        <div class="text-xs text-slate-300 mt-0.5">1/30(토) 09:10 인천 도착 (5시간 소요)</div>
+                    </div>
+                    <span class="px-2.5 py-1 bg-amber-500/20 text-amber-200 border border-amber-400/30 rounded-lg text-xs font-medium">
+                        새벽 출발
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 -mt-6 relative z-20">
+        
+        <!-- 메인 네비게이션 탭 -->
+        <div class="bg-white rounded-2xl shadow-md p-1.5 flex justify-between gap-1 mb-6 border border-slate-100">
+            <button onclick="switchMainTab('itinerary')" id="tab-itinerary" class="main-tab-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm">
+                <i class="fa-regular fa-calendar-check mr-1.5"></i>일정표
+            </button>
+            <button onclick="switchMainTab('stays')" id="tab-stays" class="main-tab-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-all">
+                <i class="fa-solid fa-hotel mr-1.5"></i>추천 숙소
+            </button>
+            <button onclick="switchMainTab('tools')" id="tab-tools" class="main-tab-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-all">
+                <i class="fa-solid fa-suitcase-rolling mr-1.5"></i>준비물·환율
+            </button>
+        </div>
+
+        <!-- [섹션 1] 일정표 탭 -->
+        <section id="section-itinerary" class="space-y-6">
+            
+            <!-- 전체 동선 요약 바 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">전체 숙박 및 동선 요약 (현지 6박)</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-sky-50 border border-sky-100 rounded-xl p-2.5">
+                        <div class="text-xs text-sky-600 font-bold">1/24 ~ 1/26 (2박)</div>
+                        <div class="text-sm font-bold text-slate-800 mt-0.5">나트랑 시내</div>
+                        <div class="text-[11px] text-slate-500">맛집·마사지·시내관광</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
+                        <div class="text-xs text-emerald-600 font-bold">1/26 ~ 1/28 (2박)</div>
+                        <div class="text-sm font-bold text-slate-800 mt-0.5">달랏 (에어비앤비)</div>
+                        <div class="text-[11px] text-slate-500">고산감성·카페·야시장</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
+                        <div class="text-xs text-amber-600 font-bold">1/28 ~ 1/30 (2박)</div>
+                        <div class="text-sm font-bold text-slate-800 mt-0.5">깜란 리조트</div>
+                        <div class="text-[11px] text-slate-500">프라이빗 휴양·레이트체크아웃</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 일자별 선택 필터 (가로 스크롤) -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="day-pills">
+                <!-- JS로 동적 생성 -->
+            </div>
+
+            <!-- 선택된 일차 상세 타임라인 카드 -->
+            <div id="itinerary-content" class="space-y-4">
+                <!-- JS로 동적 생성 -->
+            </div>
+
+            <!-- 커스텀 메모 추가 카드 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center">
+                    <i class="fa-solid fa-pen-to-square text-teal-600 mr-2"></i>커플 여행 메모장 (자동 저장)
+                </h3>
+                <textarea id="couple-memo" rows="3" placeholder="예약 번호, 가고 싶은 식당, 환전 금액 등을 자유롭게 메모해 보세요..." 
+                    class="w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50"></textarea>
+                <div class="flex justify-between items-center mt-2">
+                    <span id="memo-status" class="text-xs text-slate-400">브라우저에 자동 저장됩니다.</span>
+                    <button onclick="saveMemo()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition">
+                        저장하기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- [섹션 2] 추천 숙소 탭 -->
+        <section id="section-stays" class="hidden space-y-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 flex items-start gap-3">
+                <i class="fa-solid fa-lightbulb text-amber-500 mt-1"></i>
+                <div>
+                    <p class="font-bold mb-1">항공편 시간 맞춤 숙박 꿀팁!</p>
+                    <ul class="list-disc list-inside text-xs space-y-1 text-amber-800">
+                        <li><strong>1/24(일) 00:20 도착:</strong> 새벽 체크인이 필요하므로 1일차부터 숙박을 예약해야 바로 쉴 수 있습니다.</li>
+                        <li><strong>1/30(토) 02:10 출발:</strong> 1/29(금) 밤 11시경 공항으로 이동해야 하므로, 마지막 날 리조트 1박을 예약해 저녁까지 편하게 쉬다 체크아웃하는 것이 커플 여행에 가장 쾌적합니다.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 지역별 숙소 리스트 -->
+            <div id="stays-list" class="space-y-6">
+                <!-- JS로 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- [섹션 3] 준비물 & 환율 계산기 탭 -->
+        <section id="section-tools" class="hidden space-y-6">
+            
+            <!-- 초간편 베트남 동(VND) 환율 계산기 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold text-slate-800">
+                        <i class="fa-solid fa-calculator text-indigo-600 mr-2"></i>베트남 동(VND) 초간편 계산기
+                    </h3>
+                    <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-medium">
+                        꿀팁: 0 하나 떼고 ÷ 2
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">베트남 동 (VND)</label>
+                        <div class="relative">
+                            <input type="number" id="vnd-input" placeholder="예: 500000" oninput="convertCurrency('vnd')"
+                                class="w-full rounded-xl border border-slate-200 p-3 pr-12 text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="absolute right-3 top-3.5 text-xs font-bold text-slate-400">₫</span>
+                        </div>
+                        <div class="flex gap-1.5 mt-2">
+                            <button onclick="setVnd(100000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-medium">+10만동</button>
+                            <button onclick="setVnd(500000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-medium">+50만동</button>
+                            <button onclick="setVnd(1000000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-medium">+100만동</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">한국 원화 (KRW 약산)</label>
+                        <div class="relative">
+                            <input type="number" id="krw-input" placeholder="예: 27000" oninput="convertCurrency('krw')"
+                                class="w-full rounded-xl border border-slate-200 p-3 pr-12 text-base font-bold text-indigo-700 bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="absolute right-3 top-3.5 text-xs font-bold text-slate-400">원</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2">* 기준 환율: 10,000 VND ≈ 540원 적용</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 커플 맞춤형 체크리스트 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-slate-800">
+                        <i class="fa-solid fa-list-check text-teal-600 mr-2"></i>나트랑 + 달랏 필수 준비물 체크리스트
+                    </h3>
+                    <span id="checklist-progress" class="text-xs font-bold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">0% 완료</span>
+                </div>
+                <div id="checklist-container" class="space-y-4">
+                    <!-- JS로 동적 생성 -->
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 토스트 알림 메시지 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        저장되었습니다!
+    </div>
+
+    <script>
+        // 1. 여행 일정 데이터 (항공편 시간 완벽 반영: 1/23 출발 ~ 1/30 귀국)
+        const itineraryData = [
+            {
+                day: 1,
+                date: "1월 23일 (토)",
+                title: "설레는 출발 & 나트랑 새벽 도착",
+                location: "인천 → 나트랑 시내",
+                badgeColor: "bg-slate-800 text-white",
+                stay: "나트랑 시내 호텔 (1박차)",
+                events: [
+                    { time: "18:00", icon: "fa-passport", color: "text-indigo-500", title: "인천국제공항 도착 및 출국 수속", desc: "면세점 픽업 및 저녁 식사 후 탑승 게이트 이동" },
+                    { time: "20:50", icon: "fa-plane-departure", color: "text-sky-500", title: "인천 출발 (이스타항공 ZE561)", desc: "비행시간 약 5시간 30분 (시차: 한국보다 2시간 느림)" },
+                    { time: "00:20 (+1일)", icon: "fa-moon", color: "text-amber-500", title: "나트랑 깜라인 공항 도착 및 시내 이동", desc: "입국 심사 후 사전 예약 픽업 차량으로 시내 호텔 이동 (약 40분 소요) 후 휴식" }
+                ]
+            },
+            {
+                day: 2,
+                date: "1월 24일 (일)",
+                title: "나트랑 시내 맛집 & 커플 힐링 데이",
+                location: "나트랑 시내",
+                badgeColor: "bg-sky-600 text-white",
+                stay: "나트랑 시내 호텔 (2박차)",
+                events: [
+                    { time: "10:00", icon: "fa-mug-hot", color: "text-amber-600", title: "여유로운 기상 & 호텔 조식", desc: "새벽 도착 피로를 풀기 위한 늦잠 및 조식 타임" },
+                    { time: "12:30", icon: "fa-utensils", color: "text-rose-500", title: "나트랑 로컬 맛집 탐방 & 카페", desc: "반미판, 쌀국수(퍼홍) 점심 식사 후 코코넛 커피로 유명한 콩카페 방문" },
+                    { time: "15:00", icon: "fa-landmark", color: "text-orange-500", title: "포나가르 사원 & 담시장 구경", desc: "고대 참파 왕국 유적지 포나가르 사원에서 커플 인생샷 촬영" },
+                    { time: "18:00", icon: "fa-spa", color: "text-teal-500", title: "커플 아로마 전신 마사지", desc: "시내 인기 스파숍에서 90분 커플 마사지로 피로 회복" },
+                    { time: "20:00", icon: "fa-martini-glass-citrus", color: "text-purple-500", title: "나트랑 야시장 & 루프탑 바", desc: "해산물 저녁 식사 후 해변가 루프탑 바에서 칵테일 한잔" }
+                ]
+            },
+            {
+                day: 3,
+                date: "1월 25일 (월)",
+                title: "에메랄드빛 바다 액티비티 (호핑 or 빈원더스)",
+                location: "나트랑 해상 / 혼째섬",
+                badgeColor: "bg-sky-600 text-white",
+                stay: "나트랑 시내 호텔 (내일 달랏 이동 준비)",
+                events: [
+                    { time: "09:00", icon: "fa-water", color: "text-cyan-500", title: "선택 A: 혼문섬 스노클링 호핑투어", desc: "맑은 바다에서 스노클링과 선상 중식, 머드온천까지 알차게 즐기기" },
+                    { time: "10:00", icon: "fa-ferris-wheel", color: "text-pink-500", title: "선택 B: 빈원더스 나트랑 테마파크", desc: "스피드보트로 섬에 들어가 놀이기구, 워터파크, 동물원 즐기기" },
+                    { time: "19:30", icon: "fa-wand-magic-sparkles", color: "text-indigo-500", title: "타타쇼 관람 및 시내 복귀", desc: "빈원더스 방문 시 화려한 야간 멀티미디어 쇼 관람 후 시내로 복귀" }
+                ]
+            },
+            {
+                day: 4,
+                date: "1월 26일 (화)",
+                title: "영원한 봄의 도시 '달랏'으로 이동 & 야경 데이트",
+                location: "나트랑 → 달랏",
+                badgeColor: "bg-emerald-600 text-white",
+                stay: "달랏 감성 에어비앤비 / 부티크 빌라 (1박차)",
+                events: [
+                    { time: "09:30", icon: "fa-car-side", color: "text-emerald-600", title: "체크아웃 후 달랏으로 이동", desc: "프라이빗 차량 또는 리무진 버스 탑승 (약 3시간 30분~4시간 소요, 멀미약 추천)" },
+                    { time: "14:00", icon: "fa-house-chimney", color: "text-rose-500", title: "달랏 감성 숙소 체크인 & 산책", desc: "선선한 고산 공기 만끽하며 정원이나 소나무 숲뷰 숙소에서 휴식" },
+                    { time: "16:00", icon: "fa-camera-retro", color: "text-amber-500", title: "크레이지 하우스 & 달랏 기차역", desc: "동화 속 기괴하고 독특한 건축물과 레트로 기차역에서 커플 스냅" },
+                    { time: "19:00", icon: "fa-fire-burner", color: "text-orange-600", title: "달랏 야시장 먹방 투어", desc: "선선한 밤공기 속에서 베트남식 피자(반짱느엉), 따뜻한 두유, 꼬치구이 즐기기" }
+                ]
+            },
+            {
+                day: 5,
+                date: "1월 27일 (수)",
+                title: "다딴라 폭포 루지 & 달랏 감성 카페 투어",
+                location: "달랏",
+                badgeColor: "bg-emerald-600 text-white",
+                stay: "달랏 감성 에어비앤비 / 부티크 빌라 (2박차)",
+                events: [
+                    { time: "09:30", icon: "fa-bolt", color: "text-yellow-500", title: "다딴라 폭포 알파인 코스터(루지)", desc: "숲속을 가로지르는 스릴 만점 루지를 타고 폭포 절경 감상" },
+                    { time: "12:30", icon: "fa-bowl-food", color: "text-emerald-600", title: "달랏 명물 넴느엉(베트남식 쌈) 점심", desc: "바삭한 라이스페이퍼와 숯불 소시지 쌈 요리 맛보기" },
+                    { time: "14:30", icon: "fa-mug-saucer", color: "text-amber-700", title: "소나무 숲속 뷰 카페 투어", desc: "달랏 특유의 통유리 숲뷰 카페에서 아보카도 커피와 디저트 타임" },
+                    { time: "17:30", icon: "fa-heart", color: "text-rose-500", title: "쑤언흐엉 호수 & 람비엔 광장 노을 산책", desc: "호숫가 산책 후 아티초크 조형물 앞에서 야경 사진 남기기" }
+                ]
+            },
+            {
+                day: 6,
+                date: "1월 28일 (목)",
+                title: "나트랑 깜란 리조트 입성! 둘만의 호캉스 시작",
+                location: "달랏 → 나트랑 깜란",
+                badgeColor: "bg-amber-600 text-white",
+                stay: "깜란 5성급 프라이빗 리조트 (1박차)",
+                events: [
+                    { time: "10:00", icon: "fa-van-shuttle", color: "text-slate-600", title: "달랏 체크아웃 및 나트랑 깜란 이동", desc: "시원한 산악 도시를 뒤로하고 다시 따뜻한 해변 리조트로 이동" },
+                    { time: "15:00", icon: "fa-umbrella-beach", color: "text-sky-500", title: "깜란 럭셔리 리조트 체크인", desc: "웰컴 드링크 후 수영복으로 환복! 인피니티 풀 및 프라이빗 비치 즐기기" },
+                    { time: "18:30", icon: "fa-champagne-glasses", color: "text-rose-500", title: "리조트 비치프론트 선셋 디너", desc: "파도 소리를 들으며 로맨틱한 저녁 식사 및 산책" }
+                ]
+            },
+            {
+                day: 7,
+                date: "1월 29일 (금)",
+                title: "완벽한 휴양 & 새벽 비행기 귀국 준비",
+                location: "나트랑 깜란 → 공항",
+                badgeColor: "bg-amber-600 text-white",
+                stay: "깜란 리조트 휴식 후 공항 이동",
+                events: [
+                    { time: "09:00", icon: "fa-bacon", color: "text-amber-500", title: "리조트 조식 & 오전 수영", desc: "아무것도 하지 않는 완벽한 커플 호캉스 만끽" },
+                    { time: "14:00", icon: "fa-gift", color: "text-teal-600", title: "리조트 스파 & 쇼핑 마무리", desc: "망고젤리, G7 커피, 캐슈넛 등 기념품 정리 및 리조트 내 부대시설 이용" },
+                    { time: "21:30", icon: "fa-suitcase", color: "text-indigo-600", title: "샤워 및 짐 정리 후 최종 체크아웃", desc: "마지막 날 숙박 예약 덕분에 늦은 밤까지 쾌적하게 씻고 공항 이동 가능" },
+                    { time: "23:30", icon: "fa-plane-up", color: "text-slate-800", title: "나트랑 깜라인 공항 도착 (1/30 02:10 출발)", desc: "출국 수속 후 ZE564편 탑승 → 1/30(토) 09:10 인천국제공항 무사 귀국!" }
+                ]
+            }
+        ];
+
+        // 2. 추천 숙소 데이터
+        const staysData = [
+            {
+                region: "1단계: 나트랑 시내 (1/24 ~ 1/26 · 2박)",
+                desc: "시내 맛집, 마사지, 호핑투어 픽업이 편리한 중심가 호텔",
+                items: [
+                    {
+                        name: "인터컨티넨탈 나트랑 (InterContinental Nha Trang)",
+                        type: "5성급 럭셔리 호텔",
+                        price: "1박 약 18~24만 원대",
+                        tags: ["오션뷰", "해변 바로 앞", "최고급 조식"],
+                        point: "시내 중심가 최고의 위치와 서비스. 새벽 도착 후 깔끔하고 쾌적한 첫인상을 원할 때 추천합니다."
+                    },
+                    {
+                        name: "레갈이어 골드 호텔 (Regalia Gold Hotel)",
+                        type: "5성급 가성비 호텔",
+                        price: "1박 약 6~9만 원대",
+                        tags: ["루프탑 인피니티풀", "가성비갑", "야시장 도보권"],
+                        point: "초반 2박 동안 외부 투어 비중이 높아 숙박비를 아끼면서 루프탑 수영장 야경을 즐기고 싶은 커플에게 인기입니다."
+                    }
+                ]
+            },
+            {
+                region: "2단계: 달랏 (1/26 ~ 1/28 · 2박)",
+                desc: "에어비앤비 감성 홈스테이 또는 프랑스풍 부티크 리조트가 빛을 발하는 곳",
+                items: [
+                    {
+                        name: "아나만다라 달랏 리조트 (Ana Mandara Villas Dalat)",
+                        type: "프랑스풍 부티크 빌라",
+                        price: "1박 약 16~22만 원대",
+                        tags: ["소나무 숲속", "온수 수영장", "로맨틱 끝판왕"],
+                        point: "프랑스 식민지 시절 별장을 복원한 숙소로, 고풍스럽고 프라이빗한 커플 분위기를 내기에 가장 완벽합니다."
+                    },
+                    {
+                        name: "달랏 감성 에어비앤비 (Romantic Villa / Pine Hill 홈스테이)",
+                        type: "에어비앤비 독채·감성 숙소",
+                        price: "1박 약 5~11만 원대",
+                        tags: ["정원·테라스", "인생샷 스팟", "현지 감성"],
+                        point: "에어비앤비에서 '슈퍼호스트 + 산 전망(Mountain View)' 필터로 검색해 보세요. 온수 및 난방기구 후기 확인은 필수!"
+                    }
+                ]
+            },
+            {
+                region: "3단계: 나트랑 깜란 (1/28 ~ 1/30 · 2박)",
+                desc: "여행의 피로를 풀고 밤 비행기 전까지 여유롭게 쉬는 프라이빗 리조트",
+                items: [
+                    {
+                        name: "미아 리조트 냐짱 (Mia Resort Nha Trang)",
+                        type: "5성급 부티크 풀빌라 리조트",
+                        price: "1박 약 25~38만 원대",
+                        tags: ["허니문 성지", "절벽 오션뷰", "한적한 프라이빗 비치"],
+                        point: "객실 수가 많지 않아 조용하고 로맨틱하며, 어느 곳에서 찍어도 화보가 나오는 커플 선호도 1위 리조트입니다."
+                    },
+                    {
+                        name: "알마 리조트 깜란 (Alma Resort Cam Ranh)",
+                        type: "5성급 대형 올스위트 리조트",
+                        price: "1박 약 22~32만 원대",
+                        tags: ["전 객실 오션뷰", "공항 15분 거리", "다채로운 수영장"],
+                        point: "시설이 매우 쾌적하고 공항과 가까워 마지막 날 1/30(토) 새벽 비행기를 타러 이동할 때 동선이 가장 편합니다."
+                    }
+                ]
+            }
+        ];
+
+        // 3. 체크리스트 데이터
+        const checklistData = [
+            {
+                category: "필수 서류 & 금융",
+                items: [
+                    { id: "c1", text: "여권 (유효기간 6개월 이상 필수 확인)" },
+                    { id: "c2", text: "항공권 E-티켓 & 숙소 바우처 오프라인 저장" },
+                    { id: "c3", text: "트래블월렛 / 트래블로그 카드 + 100달러 신권 비상금" },
+                    { id: "c4", text: "베트남 유심 또는 eSIM 사전 구매" }
+                ]
+            },
+            {
+                category: "의류 (나트랑 여름 + 달랏 가을 날씨 대비!)",
+                items: [
+                    { id: "c5", text: "나트랑용: 반팔, 원피스, 수영복, 래쉬가드, 선글라스" },
+                    { id: "c6", text: "달랏용: 가디건, 바람막이, 얇은 긴팔/긴바지 (밤에는 쌀쌀함!)" },
+                    { id: "c7", text: "아쿠아슈즈 & 편한 운동화 (달랏 산책 및 루지 탑승용)" }
+                ]
+            },
+            {
+                category: "위생 & 상비약",
+                items: [
+                    { id: "c8", text: "여행용 샤워기 필터 (동남아 수질 대비 필수)" },
+                    { id: "c9", text: "멀미약 (나트랑 ↔ 달랏 산길 이동 시 매우 유용)" },
+                    { id: "c10", text: "지사제, 소화제, 진통제, 모기 기피제, 선크림" }
+                ]
+            }
+        ];
+
+        let activeDay = 1;
+
+        // 메인 탭 전환 함수
+        function switchMainTab(tabName) {
+            ['itinerary', 'stays', 'tools'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+        }
+
+        // 일차 버튼 렌더링
+        function renderDayPills() {
+            const container = document.getElementById('day-pills');
+            container.innerHTML = itineraryData.map(d => {
+                const isSelected = d.day === activeDay;
+                return `
+                    <button onclick="selectDay(${d.day})" 
+                        class="flex-shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                            isSelected 
+                            ? 'bg-teal-600 text-white border-teal-600 shadow-md transform scale-[1.02]' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }">
+                        <div>Day ${d.day}</div>
+                        <div class="text-[10px] font-normal opacity-80 mt-0.5">${d.date.split(' ')[0]} ${d.date.split(' ')[1]}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // 일차 선택 및 상세 타임라인 렌더링
+        function selectDay(dayNum) {
+            activeDay = dayNum;
+            renderDayPills();
+            
+            const data = itineraryData.find(d => d.day === dayNum);
+            const contentDiv = document.getElementById('itinerary-content');
+            
+            contentDiv.innerHTML = `
+                <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-100 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${data.badgeColor}">DAY ${data.day}</span>
+                                <span class="text-sm font-bold text-slate-500">${data.date}</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">${data.title}</h2>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-right">
+                            <div class="text-[10px] text-slate-400 font-semibold">숙박 / 지역</div>
+                            <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-bed text-teal-600 mr-1"></i>${data.stay}</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        ${data.events.map(ev => `
+                            <div class="relative pl-10 timeline-item">
+                                <div class="timeline-line">
+                                    <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center z-10 shadow-xs">
+                                        <i class="fa-solid ${ev.icon} ${ev.color} text-xs"></i>
+                                    </div>
+                                </div>
+                                <div class="bg-slate-50/70 hover:bg-slate-50 rounded-xl p-3.5 border border-slate-100 transition">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">${ev.time}</span>
+                                        <h4 class="text-sm font-bold text-slate-800">${ev.title}</h4>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${ev.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 숙소 리스트 렌더링
+        function renderStays() {
+            const container = document.getElementById('stays-list');
+            container.innerHTML = staysData.map(group => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="text-base font-bold text-slate-900">${group.region}</h3>
+                    <p class="text-xs text-slate-500 mb-4">${group.desc}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${group.items.map(item => `
+                            <div class="border border-slate-200 rounded-xl p-4 hover:border-teal-400 transition bg-slate-50/40 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">${item.type}</span>
+                                        <span class="text-xs font-bold text-slate-700">${item.price}</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold text-slate-900 mb-2">${item.name}</h4>
+                                    <div class="flex flex-wrap gap-1 mb-3">
+                                        ${item.tags.map(tag => `<span class="text-[10px] bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded-full">#${tag}</span>`).join('')}
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100 leading-relaxed">
+                                    💡 ${item.point}
+                                </p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 체크리스트 렌더링 및 상태 저장
+        function renderChecklist() {
+            const saved = JSON.parse(localStorage.getItem('nt_dl_checklist') || '{}');
+            const container = document.getElementById('checklist-container');
+            
+            container.innerHTML = checklistData.map(cat => `
+                <div>
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">${cat.category}</h4>
+                    <div class="space-y-2">
+                        ${cat.items.map(item => {
+                            const checked = saved[item.id] ? 'checked' : '';
+                            return `
+                                <label class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 cursor-pointer transition">
+                                    <input type="checkbox" id="${item.id}" ${checked} onchange="toggleCheck('${item.id}')"
+                                        class="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                                    <span class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${item.text}</span>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            updateChecklistProgress();
+        }
+
+        function toggleCheck(id) {
+            const saved = JSON.parse(localStorage.getItem('nt_dl_checklist') || '{}');
+            saved[id] = document.getElementById(id).checked;
+            localStorage.setItem('nt_dl_checklist', JSON.stringify(saved));
+            renderChecklist();
+        }
+
+        function updateChecklistProgress() {
+            const saved = JSON.parse(localStorage.getItem('nt_dl_checklist') || '{}');
+            let total = 0;
+            let done = 0;
+            checklistData.forEach(c => c.items.forEach(i => {
+                total++;
+                if (saved[i.id]) done++;
+            }));
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('checklist-progress').innerText = `${pct}% 완료 (${done}/${total})`;
+        }
+
+        // 환율 계산기 로직 (10,000 VND = 540 KRW 기준)
+        const RATE = 0.054;
+        function convertCurrency(source) {
+            const vndEl = document.getElementById('vnd-input');
+            const krwEl = document.getElementById('krw-input');
+            if (source === 'vnd') {
+                const vnd = parseFloat(vndEl.value);
+                krwEl.value = isNaN(vnd) ? '' : Math.round(vnd * RATE);
+            } else {
+                const krw = parseFloat(krwEl.value);
+                vndEl.value = isNaN(krw) ? '' : Math.round(krw / RATE);
+            }
+        }
+
+        function setVnd(amount) {
+            const vndEl = document.getElementById('vnd-input');
+            const current = parseFloat(vndEl.value) || 0;
+            vndEl.value = current + amount;
+            convertCurrency('vnd');
+        }
+
+        // 메모장 저장/불러오기
+        function saveMemo() {
+            const text = document.getElementById('couple-memo').value;
+            localStorage.setItem('nt_dl_memo', text);
+            showToast('메모가 안전하게 저장되었습니다!');
+        }
+
+        function loadMemo() {
+            const saved = localStorage.getItem('nt_dl_memo');
+            if (saved) document.getElementById('couple-memo').value = saved;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        // 초기화
+        window.onload = function() {
+            renderDayPills();
+            selectDay(1);
+            renderStays();
+            renderChecklist();
+            loadMemo();
+        };
+    </script>
+</body>
+</html>
